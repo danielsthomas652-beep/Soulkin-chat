@@ -16,15 +16,20 @@
  *   * Faces — 24 glossy 3D animated-movie style portraits
  *     ("p01".."p24", balanced 12 men + 12 women). One square
  *     picture per id, used at every size.
- *   * Dress-up — 2 fixed characters (d1 "Man", d2 "Woman") x 50
- *     named full-body looks ("d1-o01".."d2-o50"). Every look has
- *     TWO files: the full-body portrait (<id>.webp, shown on the
- *     Profile page and in the studio) and a face crop
- *     (<id>-face.webp, a head-and-shoulders crop shown in the
- *     small round slots — feed, comments, lists, chat, map pins —
- *     where a whole body would shrink to a speck). avatarUrls()
- *     resolves an id to { small, full } so callers never build
- *     these paths by hand.
+ *   * Dress-up — 4 fixed characters (d1 "Man 1", d2 "Woman 1",
+ *     d3 "Man 2", d4 "Woman 2"), each with THREE pickable sets:
+ *     50 named full-body outfits ("d1-o01".."d4-o50"), 10 Hats &
+ *     Hair pieces ("d1-h01".."d4-h10") and 8 Glasses pieces
+ *     ("d1-g01".."d4-g08") — the pieces are portraits of the
+ *     character in their base outfit with ONLY that piece
+ *     changed. Every dress-up picture has TWO files: the
+ *     full-body portrait (<id>.webp, shown on the Profile page
+ *     and in the studio) and a face crop (<id>-face.webp, a
+ *     head-and-shoulders crop shown in the small round slots —
+ *     feed, comments, lists, chat, map pins — where a whole body
+ *     would shrink to a speck). avatarUrls() resolves an id to
+ *     { small, full } so callers never build these paths by
+ *     hand.
  *
  * Old rows written by the retired build-a-character maker hold a
  * JSON config object; they are NOT valid ids, so they read back
@@ -42,11 +47,16 @@
     'p17', 'p18', 'p19', 'p20', 'p21', 'p22', 'p23', 'p24',
   ];
 
-  /* The dress-up studio: two fixed characters, each with the same
-   * 50 named looks (look n is DRESSUP_LOOKS[n-1] for both). */
+  /* The dress-up studio: four fixed characters, each with the
+   * same three pickable sets — 50 named outfits (outfit n is
+   * DRESSUP_LOOKS[n-1] for every character), 10 Hats & Hair
+   * pieces and 8 Glasses pieces (same names for every character,
+   * gender-appropriate art per character). */
   const DRESSUP_CHARACTERS = [
-    { id: 'd1', name: 'Man' },
-    { id: 'd2', name: 'Woman' },
+    { id: 'd1', name: 'Man 1' },
+    { id: 'd2', name: 'Woman 1' },
+    { id: 'd3', name: 'Man 2' },
+    { id: 'd4', name: 'Woman 2' },
   ];
   const DRESSUP_LOOKS = [
     'Casual Hoodie', 'Tee & Jeans', 'Flannel', 'Denim', 'Sweater',
@@ -60,20 +70,41 @@
     'Pajamas', 'Retro 80s', 'Disco', 'Chef', 'Wedding',
     'Business Casual', 'Pink Pop', 'Royal Blue', 'All Black', 'All White',
   ];
-  const DRESSUP_PICS = [];
-  for (const ch of DRESSUP_CHARACTERS) {
-    for (let i = 1; i <= DRESSUP_LOOKS.length; i++) {
-      DRESSUP_PICS.push(ch.id + '-o' + String(i).padStart(2, '0'));
+  const DRESSUP_HATS = [
+    'Baseball Cap', 'Beanie', 'Flat Cap', 'Sun Hat', 'Cowboy Hat',
+    'Winter Pom Hat', 'Headband', 'Longer Hair', 'Short Crop', 'Curly Hair',
+  ];
+  const DRESSUP_GLASSES = [
+    'Black Frames', 'Round Frames', 'Sunglasses', 'Aviator Sunglasses',
+    'Reading Glasses', 'Red Frames', 'Clear Frames', 'Sport Shades',
+  ];
+  function dressupIds(letter, count) {
+    const out = [];
+    for (const ch of DRESSUP_CHARACTERS) {
+      for (let i = 1; i <= count; i++) out.push(ch.id + '-' + letter + String(i).padStart(2, '0'));
     }
+    return out;
   }
+  const DRESSUP_PICS = dressupIds('o', DRESSUP_LOOKS.length);        // 200 outfits
+  const DRESSUP_HAT_PICS = dressupIds('h', DRESSUP_HATS.length);     // 40 hats & hair
+  const DRESSUP_GLASS_PICS = dressupIds('g', DRESSUP_GLASSES.length); // 32 glasses
+  const DRESSUP_ALL_PICS = [...DRESSUP_PICS, ...DRESSUP_HAT_PICS, ...DRESSUP_GLASS_PICS];
 
-  const DRESSUP_RE = /^d([12])-o(0[1-9]|[1-4][0-9]|50)$/;
+  const DRESSUP_RE = /^d[1-4]-(?:o(?:0[1-9]|[1-4][0-9]|50)|h(?:0[1-9]|10)|g(?:0[1-8]))$/;
 
   /* True only for a string that is exactly one of the dress-up
-   * ids ("d1-o01".."d2-o50") — strict shape AND catalog membership,
-   * so d1-o51, d3-o01, d1-o00 and d1-o1 are all refused. */
+   * ids (an outfit "d1-o01".."d4-o50", a hat/hair piece
+   * "d1-h01".."d4-h10" or a glasses piece "d1-g01".."d4-g08") —
+   * strict shape AND catalog membership, so d1-o51, d5-o01,
+   * d1-h11, d1-g09, d1-o00 and d1-o1 are all refused. */
   function isDressupPic(v) {
-    return typeof v === 'string' && DRESSUP_RE.test(v) && DRESSUP_PICS.includes(v);
+    return typeof v === 'string' && DRESSUP_RE.test(v) && DRESSUP_ALL_PICS.includes(v);
+  }
+
+  /* Which dress-up set an id belongs to: 'o' (outfit), 'h'
+   * (hats & hair) or 'g' (glasses); null for anything else. */
+  function dressupFamily(v) {
+    return isDressupPic(v) ? v.charAt(3) : null;
   }
 
   /* True only for a string that is exactly one of the storable
@@ -93,10 +124,10 @@
    *   { small: the face-sized file for small round slots,
    *     full:  the full picture for the Profile page / studio }
    * Face portraits use the same file at both sizes; a dress-up
-   * look's small is its -face crop and its full is the full-body
-   * portrait. Anything that isn't a whitelisted id resolves to
-   * null, so callers can never be tricked into rendering an
-   * arbitrary path. */
+   * picture's (outfit, hat or glasses) small is its -face crop
+   * and its full is the full-body portrait. Anything that isn't
+   * a whitelisted id resolves to null, so callers can never be
+   * tricked into rendering an arbitrary path. */
   function avatarUrls(id) {
     if (typeof id !== 'string') return null;
     if (AVATAR_PICS.includes(id)) {
@@ -110,7 +141,8 @@
   }
 
   return {
-    AVATAR_PICS, DRESSUP_CHARACTERS, DRESSUP_LOOKS, DRESSUP_PICS,
-    isAvatarPic, isDressupPic, sanitizeAvatarId, avatarUrls,
+    AVATAR_PICS, DRESSUP_CHARACTERS, DRESSUP_LOOKS, DRESSUP_HATS, DRESSUP_GLASSES,
+    DRESSUP_PICS, DRESSUP_HAT_PICS, DRESSUP_GLASS_PICS, DRESSUP_ALL_PICS,
+    isAvatarPic, isDressupPic, dressupFamily, sanitizeAvatarId, avatarUrls,
   };
 });

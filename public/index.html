@@ -265,11 +265,20 @@
     </div>
     <div id="avDressPanel">
       <div class="av-chars">
-        <button type="button" class="av-char on" data-avchar="d1">🧍 Man</button>
-        <button type="button" class="av-char" data-avchar="d2">🧍‍♀️ Woman</button>
+        <button type="button" class="av-char on" data-avchar="d1"><img class="av-char-thumb" src="/avatars/d1-o01.webp" alt=""><span>Man 1</span></button>
+        <button type="button" class="av-char" data-avchar="d2"><img class="av-char-thumb" src="/avatars/d2-o01.webp" alt=""><span>Woman 1</span></button>
+        <button type="button" class="av-char" data-avchar="d3"><img class="av-char-thumb" src="/avatars/d3-o01.webp" alt=""><span>Man 2</span></button>
+        <button type="button" class="av-char" data-avchar="d4"><img class="av-char-thumb" src="/avatars/d4-o01.webp" alt=""><span>Woman 2</span></button>
+      </div>
+      <div class="av-secs">
+        <button type="button" class="av-sec on" data-avsec="outfits">👕 Outfits</button>
+        <button type="button" class="av-sec" data-avsec="hats">🧢 Hats &amp; Hair</button>
+        <button type="button" class="av-sec" data-avsec="glasses">👓 Glasses</button>
         <button type="button" class="av-surprise" id="avSurprise">🎲 Surprise me</button>
       </div>
       <div class="av-grid av-grid-looks" id="avLooks"></div>
+      <div class="av-grid av-grid-looks hidden" id="avHats"></div>
+      <div class="av-grid av-grid-looks hidden" id="avGlasses"></div>
     </div>
     <div id="avFacesPanel" class="hidden">
       <div class="av-grid" id="avOptions"></div>

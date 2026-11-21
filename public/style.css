@@ -63,9 +63,14 @@ input,textarea,select{font:inherit}
 #avDressPanel{width:100%; display:flex; flex-direction:column; gap:13px}
 #avFacesPanel{width:100%}
 .av-chars{display:flex; gap:8px; width:100%}
-.av-char{flex:1; padding:10px 8px; border-radius:12px; border:2px solid var(--border); background:#fff; font-weight:700; color:var(--navy)}
+.av-char{flex:1; padding:8px 4px 7px; border-radius:12px; border:2px solid var(--border); background:#fff; font-weight:700; color:var(--navy); display:flex; flex-direction:column; align-items:center; gap:4px; font-size:13px}
 .av-char.on{border-color:var(--red); box-shadow:0 4px 12px rgba(226,59,78,.28)}
+.av-char-thumb{width:44px; height:44px; border-radius:50%; object-fit:cover; display:block}
+.av-secs{display:flex; gap:8px; width:100%; margin-top:9px}
+.av-sec{flex:1; padding:9px 4px; border-radius:999px; border:2px solid var(--border); background:#fff; font-weight:800; color:var(--navy); font-size:13.5px}
+.av-sec.on{background:var(--navy); border-color:var(--navy); color:#fff}
 .av-surprise{flex:1; padding:10px 8px; border-radius:12px; border:2px solid var(--gold); background:#fff8ec; font-weight:700; color:var(--navy)}
+.av-secs .av-surprise{border-radius:999px; padding:9px 4px; font-size:13.5px}
 .av-grid-looks{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
 .av-tile-look{display:flex; flex-direction:column; aspect-ratio:auto}
 .av-tile-look img{aspect-ratio:1; height:auto}

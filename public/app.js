@@ -2102,30 +2102,41 @@ $('#btnLogout').addEventListener('click', async () => {
 /* ================= avatar studio =================
  * A full-screen picker, opened from the Profile's "🖼️ Pick my
  * avatar" button, with two tabs:
- *   👗 Dress up (default) — pick a character (Man / Woman), then
- *      one of their 50 full-body looks from the grid (the look's
- *      name sits under each tile); the big preview shows the
- *      whole outfit, head to shoes. 🎲 Surprise me jumps to a
- *      random character + look.
+ *   👗 Dress up (default) — pick one of the four characters
+ *      (Man 1 / Woman 1 / Man 2 / Woman 2), then a section:
+ *      👕 Outfits (their 50 full-body looks), 🧢 Hats & Hair
+ *      (10 pieces) or 👓 Glasses (8 pieces) — the piece pictures
+ *      are the character in their base outfit with ONLY that
+ *      piece changed. The pick's name sits under each tile; the
+ *      big preview shows the whole picture, head to shoes.
+ *      🎲 Surprise me jumps to a random picture from any of the
+ *      chosen character's three sets.
  *   🙂 Faces — the original grid of 24 glossy 3D face portraits.
  * Both tabs share the big preview on top and a "use my initial"
  * tile that clears the picture. The pick is just an id string;
  * Save sends it to PATCH /api/me, where the server re-validates
  * it against the same whitelist before storing. Nothing is saved
  * until Save is tapped. */
-let avPick = null;   // the id being picked ('p07' / 'd1-o09'), or null = initial circle
+let avPick = null;   // the id being picked ('p07' / 'd1-o09' / 'd2-h04' / 'd3-g03'), or null = initial circle
 let avTab = 'dress'; // which studio tab is showing: 'dress' | 'faces'
-let avChar = 'd1';   // the character whose 50 looks the Dress up tab shows
+let avChar = 'd1';   // the character the Dress up tab shows
+let avSec = 'outfits'; // the Dress up section: 'outfits' | 'hats' | 'glasses'
+const AV_SECTIONS = { o: 'outfits', h: 'hats', g: 'glasses' };
 function avIsDress(id) { return !!(id && window.AvatarLib && window.AvatarLib.isDressupPic(id)); }
 function avLookName(id) {
-  const ch = window.AvatarLib.DRESSUP_CHARACTERS.find((c) => c.id === id.slice(0, 2));
+  const lib = window.AvatarLib;
+  const ch = lib.DRESSUP_CHARACTERS.find((c) => c.id === id.slice(0, 2));
+  const names = id.charAt(3) === 'h' ? lib.DRESSUP_HATS : id.charAt(3) === 'g' ? lib.DRESSUP_GLASSES : lib.DRESSUP_LOOKS;
   const n = parseInt(id.slice(4), 10);
-  return (ch ? ch.name : '') + ' · ' + (window.AvatarLib.DRESSUP_LOOKS[n - 1] || '');
+  return (ch ? ch.name : '') + ' · ' + (names[n - 1] || '');
 }
 function openAvatarGallery() {
   if (!me) return;
   avPick = avatarPicId(me);
-  if (avIsDress(avPick)) { avTab = 'dress'; avChar = avPick.slice(0, 2); }
+  if (avIsDress(avPick)) {
+    avTab = 'dress'; avChar = avPick.slice(0, 2);
+    avSec = AV_SECTIONS[avPick.charAt(3)] || 'outfits';
+  }
   else if (avPick) { avTab = 'faces'; }
   else { avTab = 'dress'; }
   $('#avatarView').classList.remove('hidden');
@@ -2154,25 +2165,37 @@ function renderAvatarGallery() {
   $('#avDressPanel').classList.toggle('hidden', avTab !== 'dress');
   $('#avFacesPanel').classList.toggle('hidden', avTab !== 'faces');
   $$('#avatarView [data-avchar]').forEach((b) => b.classList.toggle('on', b.dataset.avchar === avChar));
+  $$('#avatarView [data-avsec]').forEach((b) => b.classList.toggle('on', b.dataset.avsec === avSec));
+  $('#avLooks').classList.toggle('hidden', avSec !== 'outfits');
+  $('#avHats').classList.toggle('hidden', avSec !== 'hats');
+  $('#avGlasses').classList.toggle('hidden', avSec !== 'glasses');
   if (!lib) return;
-  $('#avLooks').innerHTML = avNoneTile() + lib.DRESSUP_LOOKS.map((name, i) => {
-    const id = avChar + '-o' + String(i + 1).padStart(2, '0');
+  const tilesFor = (names, letter) => avNoneTile() + names.map((name, i) => {
+    const id = avChar + '-' + letter + String(i + 1).padStart(2, '0');
     return `<button type="button" class="av-tile av-tile-look ${avPick === id ? 'on' : ''}" data-avpic="${id}"><img src="/avatars/${id}.webp" alt="" loading="lazy"><span class="av-look-name">${esc(name)}</span></button>`;
   }).join('');
+  $('#avLooks').innerHTML = tilesFor(lib.DRESSUP_LOOKS, 'o');
+  $('#avHats').innerHTML = tilesFor(lib.DRESSUP_HATS, 'h');
+  $('#avGlasses').innerHTML = tilesFor(lib.DRESSUP_GLASSES, 'g');
   $('#avOptions').innerHTML = avNoneTile() + (window.AvatarPics || []).map((id) =>
     `<button type="button" class="av-tile ${avPick === id ? 'on' : ''}" data-avpic="${id}"><img src="/avatars/${id}.webp" alt="" loading="lazy"></button>`).join('');
 }
 /* One delegated click handler for the whole studio: tabs,
- * character buttons, Surprise me, and every picture tile. */
+ * character buttons, section buttons, Surprise me, and every
+ * picture tile. */
 $('#avatarView').addEventListener('click', (e) => {
   const tab = e.target.closest('[data-avtab]');
   if (tab) { avTab = tab.dataset.avtab; renderAvatarGallery(); return; }
   const ch = e.target.closest('[data-avchar]');
   if (ch) { avChar = ch.dataset.avchar; renderAvatarGallery(); return; }
+  const sec = e.target.closest('[data-avsec]');
+  if (sec) { avSec = sec.dataset.avsec; renderAvatarGallery(); return; }
   if (e.target.closest('#avSurprise')) {
-    const chars = window.AvatarLib.DRESSUP_CHARACTERS;
-    avChar = chars[Math.floor(Math.random() * chars.length)].id;
-    avPick = avChar + '-o' + String(1 + Math.floor(Math.random() * window.AvatarLib.DRESSUP_LOOKS.length)).padStart(2, '0');
+    // Any picture from the CHOSEN character's three sets — an
+    // outfit, a hat/hair piece or a glasses piece.
+    const pool = window.AvatarLib.DRESSUP_ALL_PICS.filter((id) => id.startsWith(avChar + '-'));
+    avPick = pool[Math.floor(Math.random() * pool.length)];
+    avSec = AV_SECTIONS[avPick.charAt(3)] || 'outfits';
     avTab = 'dress';
     renderAvatarGallery();
     return;
@@ -2180,7 +2203,10 @@ $('#avatarView').addEventListener('click', (e) => {
   const tile = e.target.closest('[data-avpic]');
   if (tile) {
     avPick = tile.dataset.avpic || null;
-    if (avIsDress(avPick)) avChar = avPick.slice(0, 2);
+    if (avIsDress(avPick)) {
+      avChar = avPick.slice(0, 2);
+      avSec = AV_SECTIONS[avPick.charAt(3)] || avSec;
+    }
     renderAvatarGallery();
   }
 });
