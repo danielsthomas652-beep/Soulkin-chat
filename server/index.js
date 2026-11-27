@@ -184,12 +184,25 @@ async function postRow(p, meId) {
 // the video cap is what makes in-app TikTok-style recordings (kept small
 // by the recorder's bitrate; even a full 3-minute take is ~28 MB)
 // persist on the live app.
-const EXT_BY_MIME = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif', 'image/webp': '.webp', 'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov' };
+const EXT_BY_MIME = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif', 'image/webp': '.webp', 'video/mp4': '.mp4', 'video/webm': '.webm' };
 const PHOTO_BLOB_MAX = 5 * 1024 * 1024; // cloud-mode photo cap: 5 MB
 const VIDEO_BLOB_MAX = 40 * 1024 * 1024; // cloud-mode video cap: 40 MB
 const FLASH_VIDEO_MAX = 20 * 1024 * 1024; // disappearing Flash video cap: 20 MB
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith('image/') || ['video/mp4', 'video/webm', 'video/quicktime'].includes(file.mimetype)) cb(null, true);
+  // iPhone formats, refused on purpose: iPhones hand over photos as
+  // HEIC and videos as MOV (QuickTime), and other phones' browsers
+  // cannot open either — an iPhone user's post would look broken to
+  // everyone on Android. The file pickers list only JPEG/PNG/GIF/
+  // WebP and MP4/WebM, so iOS Photos transcodes to one of those on
+  // pick; this is the backstop for anything that reaches the server
+  // directly, with a plain-language reason instead of a silent fail.
+  if (file.mimetype === 'image/heic' || file.mimetype === 'image/heif') {
+    return cb(new Error("That photo is in iPhone's HEIC format, which other phones can't open. Pick the photo again from your gallery — it will come through as a regular photo."));
+  }
+  if (file.mimetype === 'video/quicktime') {
+    return cb(new Error("That video is in iPhone's MOV format, which other phones can't play. Pick the video again from your gallery — it will come through as a regular video."));
+  }
+  if (file.mimetype.startsWith('image/') || ['video/mp4', 'video/webm'].includes(file.mimetype)) cb(null, true);
   else cb(new Error('That file type is not allowed — pictures and short videos only.'));
 };
 const upload = cloudMode

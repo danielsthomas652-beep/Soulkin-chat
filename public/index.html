@@ -77,8 +77,8 @@
           <button class="chip-btn" id="btnPhoto" type="button">📷 Photo</button>
           <button class="chip-btn" id="btnVideoFile" type="button">🎬 Video</button>
           <button class="chip-btn" id="btnMusic" type="button">🎵 Music</button>
-          <input type="file" id="filePhoto" accept="image/*" class="hidden">
-          <input type="file" id="fileVideo" accept="video/mp4,video/webm,video/quicktime" class="hidden">
+          <input type="file" id="filePhoto" accept="image/jpeg,image/png,image/gif,image/webp" class="hidden">
+          <input type="file" id="fileVideo" accept="video/mp4,video/webm" class="hidden">
         </div>
       </div>
       <div class="view-title"><span class="dot"></span> Public feed — everybody's posts</div>
@@ -388,14 +388,14 @@
     <button class="thread-flash" id="threadFlash" type="button" aria-pressed="false" title="Send as a disappearing Flash">⚡ Flash</button>
     <input id="threadText" maxlength="1000" placeholder="Write a message…" autocomplete="off">
     <button class="btn red" type="submit">Send</button>
-    <input type="file" id="threadPhotoFile" accept="image/*" class="hidden">
-    <input type="file" id="threadVideoFile" accept="video/*" class="hidden">
+    <input type="file" id="threadPhotoFile" accept="image/jpeg,image/png,image/gif,image/webp" class="hidden">
+    <input type="file" id="threadVideoFile" accept="video/mp4,video/webm" class="hidden">
   </form>
 </div>
 
 <!-- quick Flash gallery pickers (Friends-list ⚡ sheet) -->
-<input type="file" id="quickPhotoFile" accept="image/*" class="hidden">
-<input type="file" id="quickVideoFile" accept="video/*" class="hidden">
+<input type="file" id="quickPhotoFile" accept="image/jpeg,image/png,image/gif,image/webp" class="hidden">
+<input type="file" id="quickVideoFile" accept="video/mp4,video/webm" class="hidden">
 
 <audio id="songAudio" loop></audio>
 <div id="toast" class="toast hidden"></div>

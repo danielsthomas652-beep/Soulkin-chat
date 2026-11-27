@@ -128,7 +128,7 @@ input,textarea,select{font:inherit}
 .badge{display:inline-block; background:#fff3d6; color:#8a6100; border:1px solid #f0d48a; font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; margin-left:6px; vertical-align:1px}
 .post-text{margin:10px 0 0; font-size:16px; line-height:1.45; white-space:pre-wrap; word-wrap:break-word}
 .post-media{margin-top:10px; margin-left:-14px; margin-right:-14px; position:relative}
-.post-media img,.post-media video{width:100%; display:block; max-height:70vh; object-fit:cover; background:#0c1526}
+.post-media img,.post-media video{width:100%; display:block; max-height:70vh; max-height:70dvh; object-fit:cover; background:#0c1526}
 .post-song{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; color:var(--navy); font-weight:600}
 .post-song .pill{background:#eef4ff; border:1px solid #cfdef8; border-radius:999px; padding:5px 10px}
 .post-actions{display:flex; border-top:1px solid var(--border); margin-top:12px; padding-top:6px}
@@ -147,7 +147,7 @@ input,textarea,select{font:inherit}
 
 /* ---------- feed: video cards (stage + defined bottom bar) ---------- */
 .card.tk-card{padding:0; overflow:hidden; background:var(--navy); border-color:#0c1526; margin-left:-10px; margin-right:-10px; border-radius:12px}
-.tk-stage{position:relative; height:min(88vh,820px); min-height:430px; background:#000; overflow:hidden}
+.tk-stage{position:relative; height:min(88vh,820px); height:min(88dvh,820px); min-height:430px; background:#000; overflow:hidden}
 .tk-stage video.tk-bg{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(28px) brightness(.55); transform:scale(1.25); display:block}
 .tk-stage video.tk-video{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block}
 .tk-play-ind{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0; transition:opacity .15s; z-index:2}
@@ -184,7 +184,7 @@ input,textarea,select{font:inherit}
 .pager::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%; scroll-snap-align:start; background:#0c1526; border-radius:12px; overflow:hidden; display:flex; flex-direction:column}
 .slide .vid{position:relative; min-width:0}
-.slide video{width:100%; height:min(70vh,680px); min-height:320px; object-fit:cover; border-radius:0; background:#0c1526; display:block}
+.slide video{width:100%; height:min(70vh,680px); height:min(70dvh,680px); min-height:320px; object-fit:cover; border-radius:0; background:#0c1526; display:block}
 .follow-btn{font-size:12px; font-weight:800; padding:6px 10px; border-radius:999px; background:linear-gradient(135deg,var(--red),#ff6b81); color:#fff; flex:none}
 .follow-btn.following{background:rgba(255,255,255,.16); color:#fff}
 /* the slide's defined bottom control bar: author line + caption, the
@@ -259,7 +259,7 @@ a.btn{text-decoration:none}
 .viewer-nav{position:absolute; top:50%; transform:translateY(-50%); background:rgba(255,255,255,.16); color:#fff; width:44px; height:44px; border-radius:50%; font-size:20px}
 .viewer-nav.prev{left:10px} .viewer-nav.next{right:10px}
 .sheet{position:fixed; inset:0; z-index:70; background:rgba(9,16,30,.45); display:flex; align-items:flex-end; justify-content:center}
-.sheet-in{background:var(--surface); width:100%; max-width:560px; max-height:82vh; overflow-y:auto; border-radius:20px 20px 0 0; padding:16px 14px 22px}
+.sheet-in{background:var(--surface); width:100%; max-width:560px; max-height:82vh; max-height:82dvh; overflow-y:auto; border-radius:20px 20px 0 0; padding:16px 14px 22px}
 .sheet-in h3{margin:2px 0 12px; color:var(--navy); font-size:18px; font-weight:800}
 .sheet .x{float:right; background:var(--soft); width:32px; height:32px; border-radius:50%; color:var(--navy); font-weight:800}
 .search-in{width:100%; border:1.5px solid var(--border); border-radius:999px; padding:10px 15px; background:#fbfcfe; margin-bottom:10px}
@@ -384,7 +384,7 @@ a.btn{text-decoration:none}
    object-fit: contain inside the capped area (never cropped to
    fill); a long text Flash scrolls inside the card. */
 .snap-view{align-items:center; justify-content:center; padding:14px 8px calc(14px + env(safe-area-inset-bottom))}
-.snap-card{width:min(94vw,560px); max-height:82vh; display:flex; flex-direction:column; background:linear-gradient(180deg,#1a3565,#101f3c); border:1px solid rgba(255,255,255,.16); border-radius:20px; box-shadow:0 24px 60px rgba(0,0,0,.55); overflow:hidden}
+.snap-card{width:min(94vw,560px); max-height:82vh; max-height:82dvh; display:flex; flex-direction:column; background:linear-gradient(180deg,#1a3565,#101f3c); border:1px solid rgba(255,255,255,.16); border-radius:20px; box-shadow:0 24px 60px rgba(0,0,0,.55); overflow:hidden}
 .snap-card .viewer-top{flex:none}
 .snap-stage{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; gap:12px; padding:2px 16px 16px}
 .snap-media{flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center}
